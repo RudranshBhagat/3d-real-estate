@@ -26,7 +26,7 @@ export default function TowerStage({ floor, interactive, flatRef, onSelect, onEx
         src={TOWER.src}
         width={TOWER.width}
         height={TOWER.height}
-        alt="Aurelia Residences, a 22-floor stone tower with full-width glass balconies"
+        alt="ESTORA, a 22-floor stone tower with full-width glass balconies"
         draggable="false"
         fetchPriority="high"
         onLoad={() => setReady(true)}

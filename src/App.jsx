@@ -59,7 +59,7 @@ export default function App() {
         )}
       </TowerStage>
 
-      <h1 className="project-name">Aurelia Residences</h1>
+      <h1 className="project-name">ESTORA</h1>
       <FloorSelector floor={floor} disabled={!atTower} onSelect={selectFloor} />
       {!atTower && (
         <BackButton pulse={phase === PHASE.EXTRACTED} onClick={() => dispatch({ type: 'return' })} />
