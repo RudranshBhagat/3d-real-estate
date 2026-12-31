@@ -3,6 +3,7 @@
   --pill: rgb(12 22 31 / 0.82);
   --yellow: #ffd23f;
   --sky: #9cc4ee;
+  --fade: 0.45s;
   --text: 0.9375rem;
   --text-small: 0.75rem;
 }

@@ -14,7 +14,7 @@ const KEY_STEPS = {
 };
 
 /** "Floor 19" label, vertical slider and single-floor steps, over the photo. */
-export default function FloorSelector({ floor, disabled, onSelect }) {
+export default function FloorSelector({ floor, disabled, pulseUp, onSelect }) {
   const selectFromPointer = (event) => {
     const track = event.currentTarget.firstElementChild.getBoundingClientRect();
     const fromBottom = (track.bottom - event.clientY) / track.height;
@@ -35,7 +35,7 @@ export default function FloorSelector({ floor, disabled, onSelect }) {
         type="button"
         className="selector__step"
         aria-label="One floor up"
-        data-pulse={!floor.extractable || undefined}
+        data-pulse={pulseUp || undefined}
         disabled={floor.number === FLOOR_COUNT}
         onClick={() => onSelect(floor.number + 1)}
       >

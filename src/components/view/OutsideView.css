@@ -1,0 +1,6 @@
+.view__high { opacity: 0; }
+
+.view__high[data-shown] { opacity: 1; }
+
+/* Only fades between views; when the view opens the right one is already there. */
+.scene[data-open] .view__high { transition: opacity var(--fade); }

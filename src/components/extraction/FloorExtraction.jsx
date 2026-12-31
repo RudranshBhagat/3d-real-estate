@@ -14,7 +14,7 @@ gsap.registerPlugin(useGSAP);
  * The transparent layer that comes out of the tower: slab.png on its full
  * canvas. Mounted only while a floor is out.
  */
-export default function FloorExtraction({ floor, returning, onExtracted, onReturned }) {
+export default function FloorExtraction({ floor, returning, onExtracted, onReturned, children }) {
   const layerRef = useRef(null);
   const timelineRef = useRef(null);
   const reducedMotion = useReducedMotion();
@@ -54,12 +54,18 @@ export default function FloorExtraction({ floor, returning, onExtracted, onRetur
   });
 
   useEffect(() => {
-    if (returning) timelineRef.current?.reverse();
+    if (!returning) return;
+    const timeline = timelineRef.current;
+    // Back before the first frame: a timeline still at 0 never reports the end
+    // of its reverse, so there is nothing to wait for.
+    if (timeline.time() === 0) onReturned();
+    else timeline.reverse();
   }, [returning]);
 
   return (
     <div className="slab" ref={layerRef}>
       <img src={SLAB_ARTWORK.src} alt={`The furnished flat on floor ${floor.number}, open`} draggable="false" />
+      {children}
     </div>
   );
 }

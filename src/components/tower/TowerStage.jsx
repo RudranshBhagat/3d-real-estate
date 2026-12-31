@@ -15,12 +15,12 @@ const bandStyle = ({ top, bottom }) => ({
  * photo's own proportions, so percentages map exactly onto source pixels. It
  * covers the screen: a phone that is not exactly 9:16 crops its edges equally.
  */
-export default function TowerStage({ floor, interactive, flatRef, onSelect, onExtract, children }) {
+export default function TowerStage({ floor, interactive, covered, flatRef, onReady, onSelect, onExtract, children }) {
   const [hovered, setHovered] = useState(null);
   const [ready, setReady] = useState(false);
 
   return (
-    <div className="canvas" data-ready={ready || undefined}>
+    <div className="canvas" data-ready={ready || undefined} inert={covered}>
       <img
         className="canvas__image"
         src={TOWER.src}
@@ -29,7 +29,10 @@ export default function TowerStage({ floor, interactive, flatRef, onSelect, onEx
         alt="ESTORA, a 22-floor stone tower with full-width glass balconies"
         draggable="false"
         fetchPriority="high"
-        onLoad={() => setReady(true)}
+        onLoad={() => {
+          setReady(true);
+          onReady();
+        }}
       />
 
       {interactive && (
