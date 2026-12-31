@@ -1,0 +1,81 @@
+*, *::before, *::after { box-sizing: border-box; }
+
+body {
+  display: grid;
+  place-items: center;
+  height: 100dvh;
+  margin: 0;
+  overflow: hidden;
+  background: var(--navy);
+  color: var(--navy);
+  font-family: 'Archivo Variable', system-ui, sans-serif;
+  font-size: var(--text);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+p, h1 { margin: 0; }
+
+:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+
+/* One vertical 9:16 screen: fills a phone, centred on anything wider. */
+.screen {
+  position: relative;
+  width: min(100vw, 100dvh * 941 / 1672);
+  height: 100dvh;
+  overflow: hidden;
+  container-type: size;
+  background: var(--sky);
+}
+
+/* Slightly squatter phones still fill edge to edge: this trims under 4% of sky
+   and lawn. Beyond that the roof would be cut, so the 9:16 screen returns. */
+@media (max-aspect-ratio: 61/100) {
+  .screen { width: 100vw; }
+}
+
+.project-name {
+  position: absolute;
+  top: max(2.6cqh, env(safe-area-inset-top));
+  left: 0;
+  width: 100%;
+  font-size: var(--text-small);
+  font-weight: 650;
+  text-align: center;
+  pointer-events: none;
+}
+
+.pill {
+  padding: 0.5em 0.9em;
+  border-radius: 99px;
+  background: var(--pill);
+  color: #fff;
+}
+
+/* One gentle pulse, only ever on the next thing to tap. */
+[data-pulse]::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  box-shadow: 0 0 0 3px var(--yellow);
+  opacity: 0;
+  pointer-events: none;
+  animation: pulse 2.2s ease-out infinite;
+}
+
+@keyframes pulse {
+  0% { opacity: 0.85; box-shadow: 0 0 0 2px var(--yellow); }
+  70%, 100% { opacity: 0; box-shadow: 0 0 0 12px var(--yellow); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  [data-pulse]::after { animation: none; }
+}
+
+/* Phones on their side: the 9:16 screen is only about 220px wide. */
+@media (max-height: 480px) {
+  :root { --text: 0.75rem; --text-small: 0.6875rem; }
+  .project-name { padding-right: 4cqw; text-align: right; }
+  .back { width: 48px; height: 48px; }
+}

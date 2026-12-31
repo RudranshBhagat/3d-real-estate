@@ -1,0 +1,16 @@
+.foot {
+  position: absolute;
+  inset: auto 0 max(1.2cqh, env(safe-area-inset-bottom));
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 0 8px;
+  text-align: center;
+  pointer-events: none;
+}
+
+.foot__note {
+  font-size: var(--text-small);
+  color: #fff;
+  text-shadow: 0 0 4px rgb(15 28 38 / 0.9), 0 1px 2px rgb(15 28 38 / 0.9);
+}

@@ -1,0 +1,65 @@
+import { useEffect, useRef } from 'react';
+import gsap from 'gsap';
+import { useGSAP } from '@gsap/react';
+import { getFloor } from '../../data/floors.js';
+import { SLAB_ARTWORK } from '../../data/slabArtwork.js';
+import { useReducedMotion } from '../../hooks/useReducedMotion.js';
+import { extractionTransforms } from './geometry.js';
+import { buildExtractionTimeline } from './extractionTimeline.js';
+import './FloorExtraction.css';
+
+gsap.registerPlugin(useGSAP);
+
+/**
+ * The transparent layer that comes out of the tower: slab.png on its full
+ * canvas. Mounted only while a floor is out.
+ */
+export default function FloorExtraction({ floor, returning, onExtracted, onReturned }) {
+  const layerRef = useRef(null);
+  const timelineRef = useRef(null);
+  const reducedMotion = useReducedMotion();
+
+  useGSAP(() => {
+    const layer = layerRef.current;
+    const canvas = layer.parentElement;
+
+    const build = () =>
+      buildExtractionTimeline({
+        layer,
+        ...extractionTransforms({
+          floor,
+          bounds: SLAB_ARTWORK.bounds,
+          artworkFloor: getFloor(SLAB_ARTWORK.floor),
+          canvasWidth: canvas.offsetWidth,
+          visibleWidth: canvas.parentElement.offsetWidth,
+        }),
+        reducedMotion,
+        onComplete: onExtracted,
+        onReverseComplete: onReturned,
+      });
+
+    timelineRef.current = build().play();
+
+    // Re-register to the tower if the screen changes while the floor is out.
+    const onResize = () => {
+      const old = timelineRef.current;
+      const time = old.time();
+      const reversed = old.reversed();
+      old.revert();
+      const tl = build().time(time, true);
+      timelineRef.current = reversed ? tl.reverse() : tl.play();
+    };
+    window.addEventListener('resize', onResize);
+    return () => window.removeEventListener('resize', onResize);
+  });
+
+  useEffect(() => {
+    if (returning) timelineRef.current?.reverse();
+  }, [returning]);
+
+  return (
+    <div className="slab" ref={layerRef}>
+      <img src={SLAB_ARTWORK.src} alt={`The furnished flat on floor ${floor.number}, open`} draggable="false" />
+    </div>
+  );
+}

@@ -1,0 +1,68 @@
+.canvas {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  height: max(100cqh, 100cqw * 1672 / 941);
+  aspect-ratio: 941 / 1672;
+  transform: translate(-50%, -50%);
+}
+
+.canvas__image {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  user-select: none;
+  transition: opacity 0.6s;
+}
+
+.canvas[data-ready] .canvas__image { opacity: 1; }
+
+/* Nothing is drawn over the tower until its photo has fully loaded. */
+.canvas:not([data-ready]) .floor-frame { visibility: hidden; }
+
+.floor-hit {
+  position: absolute;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.floor-hit[data-hovered] { background: rgb(255 210 63 / 0.22); }
+
+/* Opens the flat on the selected floor. */
+.flat-button {
+  position: absolute;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.flat-button[aria-disabled='true'] { cursor: default; }
+
+.flat-button:focus-visible { outline: 6px solid var(--navy); outline-offset: 0; }
+
+/* Thumb-sized target around a floor that is only about 20px tall. */
+@media (pointer: coarse) {
+  .flat-button::before {
+    content: '';
+    position: absolute;
+    inset: 50% 0 auto;
+    height: 48px;
+    transform: translateY(-50%);
+  }
+}
+
+.floor-frame {
+  position: absolute;
+  border-radius: 2px;
+  outline: clamp(2px, 0.5cqw, 3px) solid var(--yellow);
+  background: rgb(255 210 63 / 0.33);
+  pointer-events: none;
+  transition: top 0.15s, height 0.15s;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .canvas__image, .floor-frame { transition: none; }
+}
