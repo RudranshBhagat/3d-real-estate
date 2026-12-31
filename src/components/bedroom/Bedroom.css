@@ -9,14 +9,64 @@
   -webkit-tap-highlight-color: transparent;
 }
 
+/* Still a thumb-sized target where the flat is drawn small. */
+@media (pointer: coarse) {
+  .bedroom-button::before {
+    content: '';
+    position: absolute;
+    inset: -5px;
+  }
+}
+
 .sun-clip { opacity: 0; transition: opacity 0.2s; }
 .sun-clip[data-ready] { opacity: 1; }
+
+/* The picture is placed by what matters in it: the window starts at 28% of its
+   height and the bed ends at 87%, just above the time slider. */
+.bedroom {
+  --time-bottom: calc(max(1.2cqh, env(safe-area-inset-bottom)) + 68px);
+  --bed-end: calc(100cqh - var(--time-bottom) - var(--text) * 1.5 - 66px);
+  --room-height: max(100cqw * 16 / 9, var(--bed-end) / 0.87);
+  /* The rug's colour, under the soft edge of the blur. */
+  background: #7a5c3c;
+}
+
+.room {
+  position: absolute;
+  top: calc(var(--bed-end) - var(--room-height) * 0.87);
+  /* What does not fit goes mostly on the left: the headboard is on the right. */
+  left: calc((100cqw - var(--room-height) * 9 / 16) * 0.75);
+  height: var(--room-height);
+  aspect-ratio: 9 / 16;
+}
+
+.room .scene__picture { mask-image: linear-gradient(to top, transparent, #000 4%); }
+
+.room__beyond {
+  position: absolute;
+  inset: 0;
+  background: var(--room) 0 0 / 100% 100%;
+  /* A little wider, so that the soft edge of the blur stays off the screen. */
+  transform: scaleX(1.12);
+  filter: blur(8px);
+}
+
+.room__beyond::before,
+.room__beyond::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: inherit;
+}
+
+/* The rug goes on below the picture. */
+.room__beyond::before { display: none; }
+.room__beyond::after { transform: translateY(100%) scaleY(-1); }
 
 .time {
   position: absolute;
   right: 10cqw;
-  /* Clear of the hint, also on a phone held sideways. */
-  bottom: max(13cqh, 64px);
+  bottom: var(--time-bottom);
   left: 10cqw;
   padding: 10px 18px 4px;
   border-radius: 22px;
@@ -67,4 +117,47 @@
   border: 3px solid var(--navy);
   border-radius: 50%;
   background: var(--yellow);
+}
+
+/* The whole picture is in the middle and the controls are beside it. */
+@media (max-height: 480px) and (min-aspect-ratio: 4/3) {
+  .bedroom { background: none; }
+  .room { inset: 0; height: auto; aspect-ratio: auto; }
+  .room .scene__picture { mask-image: none; }
+  .room__beyond { display: none; }
+
+  .time {
+    top: 50%;
+    right: max(12px, env(safe-area-inset-right));
+    bottom: auto;
+    left: var(--beside);
+    max-width: 300px;
+    transform: translateY(-50%);
+  }
+}
+
+@media (min-width: 900px) and (min-height: 481px) and (min-aspect-ratio: 4/3) {
+  /* From the sky in the window to the foot of the bed. */
+  .bedroom {
+    --time-bottom: 3cqh;
+    --room-height: calc(var(--bed-end) / 0.585);
+  }
+
+  .room { left: calc(50cqw - var(--room-height) * 9 / 32); }
+  .room .scene__picture { mask-image: linear-gradient(to right, transparent, #000 9%, #000 95%, transparent); }
+
+  /* The walls, the bed and the floor go on at both sides. Only the outer sixth
+     of the picture is mirrored, drawn wide, so no window or bed appears twice. */
+  .room__beyond { transform: none; filter: blur(4.5vh); }
+  .room__beyond::before,
+  .room__beyond::after { transform: scaleX(-6); }
+  .room__beyond::before { display: block; transform-origin: 0; clip-path: inset(0 83.3% 0 0); }
+  .room__beyond::after { transform-origin: 100%; clip-path: inset(0 0 0 83.3%); }
+
+  .time {
+    right: auto;
+    left: 50%;
+    width: min(30vw, 60vh);
+    transform: translateX(-50%);
+  }
 }

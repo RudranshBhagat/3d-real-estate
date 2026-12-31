@@ -12,3 +12,25 @@
   font: inherit;
   cursor: pointer;
 }
+
+/* Clear of the flat when it opens on the top floor. */
+@media (max-height: 600px) {
+  .back { width: 48px; height: 48px; }
+}
+
+@media (max-height: 480px) and (min-aspect-ratio: 4/3) {
+  .back {
+    top: max(10px, env(safe-area-inset-top));
+    right: var(--beside);
+    left: auto;
+  }
+}
+
+@media (min-width: 900px) and (min-height: 481px) and (min-aspect-ratio: 4/3) {
+  .back {
+    top: calc(5cqh + clamp(1.375rem, 3vh, 2.5rem) + 3cqh);
+    left: var(--margin);
+    width: clamp(56px, 7vh, 88px);
+    height: clamp(56px, 7vh, 88px);
+  }
+}

@@ -1,6 +1,7 @@
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import { BEDROOM, DAY, dayProgress, formatTime } from '../../data/bedroom.js';
-import Picture from '../ui/Picture.jsx';
+import { useTouchSlider } from '../../hooks/useTouchSlider.js';
+import Room from './Room.jsx';
 import SunClip from './SunClip.jsx';
 import './Bedroom.css';
 
@@ -14,12 +15,21 @@ export default function Bedroom({ open, sliderRef }) {
   const [moved, setMoved] = useState(false);
   const progress = dayProgress(minutes);
   const time = formatTime(minutes);
+  const changeTime = useCallback((value) => {
+    setMinutes(value);
+    setMoved(true);
+  }, []);
+  useTouchSlider(sliderRef, changeTime);
 
   return (
-    <div className="scene" data-open={open || undefined} inert={!open}>
-      <Picture src={BEDROOM.morning} alt="The bedroom, with a balcony behind a full-width window" />
-      <Picture src={BEDROOM.evening} alt="" style={{ opacity: progress }} />
-      {BEDROOM.clip && <SunClip src={BEDROOM.clip} progress={progress} />}
+    <div className="scene bedroom" data-open={open || undefined} inert={!open}>
+      <Room src={BEDROOM.morning} alt="The bedroom, with a balcony behind a full-width window" />
+      <Room src={BEDROOM.evening} alt="" opacity={progress} />
+      {BEDROOM.clip && (
+        <div className="room">
+          <SunClip src={BEDROOM.clip} progress={progress} />
+        </div>
+      )}
 
       <div className="time" data-pulse={(open && !moved) || undefined}>
         <output className="time__label" aria-hidden="true">{time}</output>
@@ -34,10 +44,7 @@ export default function Bedroom({ open, sliderRef }) {
           aria-label="Time of day"
           aria-valuetext={time}
           style={{ '--value': progress }}
-          onChange={(event) => {
-            setMinutes(event.target.valueAsNumber);
-            setMoved(true);
-          }}
+          onChange={(event) => changeTime(event.target.valueAsNumber)}
         />
       </div>
     </div>

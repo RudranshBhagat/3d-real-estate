@@ -22,6 +22,8 @@ export default function FloorExtraction({ floor, returning, onExtracted, onRetur
   useGSAP(() => {
     const layer = layerRef.current;
     const canvas = layer.parentElement;
+    // Set in tokens.css and changed for wide screens in global.css.
+    const setting = (name) => parseFloat(getComputedStyle(canvas).getPropertyValue(name));
 
     const build = () =>
       buildExtractionTimeline({
@@ -32,6 +34,8 @@ export default function FloorExtraction({ floor, returning, onExtracted, onRetur
           artworkFloor: getFloor(SLAB_ARTWORK.floor),
           canvasWidth: canvas.offsetWidth,
           visibleWidth: canvas.parentElement.offsetWidth,
+          openWidth: setting('--flat-width'),
+          openBottom: setting('--flat-bottom'),
         }),
         reducedMotion,
         onComplete: onExtracted,

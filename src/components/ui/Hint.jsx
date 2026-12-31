@@ -1,5 +1,11 @@
 import { PHASE } from '../../state/experienceReducer.js';
+import { TOWER } from '../../data/tower.js';
 import './Hint.css';
+
+/** Flats on floors that start below this line (canvas pixels) reach the hint. */
+const HINT_LINE = 1250;
+
+const FLAT_IS_OUT = [PHASE.EXTRACTING, PHASE.EXTRACTED, PHASE.RETURNING];
 
 function hintFor({ floor, viewFloor, phase, hasBedroom }) {
   switch (phase) {
@@ -23,9 +29,18 @@ function noticeText({ what, failed }) {
 }
 
 export default function Hint({ notice, ...props }) {
+  const { floor, phase } = props;
+  const aboveFlat = floor.top > HINT_LINE && FLAT_IS_OUT.includes(phase);
+
   return (
     <div className="foot">
-      <p className="pill" role="status" data-loading={(notice && !notice.failed) || undefined}>
+      <p
+        className="pill"
+        role="status"
+        data-loading={(notice && !notice.failed) || undefined}
+        data-above-flat={aboveFlat || undefined}
+        style={aboveFlat ? { '--flat-top': floor.top / TOWER.height } : undefined}
+      >
         {notice ? noticeText(notice) : hintFor(props)}
       </p>
       <p className="foot__note">Artist’s impression.</p>

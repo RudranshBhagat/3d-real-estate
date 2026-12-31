@@ -70,3 +70,34 @@
   background: var(--yellow);
   transform: translate(-50%, 50%);
 }
+
+@media (max-height: 480px) and (min-aspect-ratio: 4/3) {
+  .selector {
+    top: max(10px, env(safe-area-inset-top));
+    right: auto;
+    bottom: max(10px, env(safe-area-inset-bottom));
+    left: var(--beside);
+    align-items: flex-start;
+    height: auto;
+  }
+}
+
+@media (min-width: 900px) and (min-height: 481px) and (min-aspect-ratio: 4/3) {
+  .selector {
+    top: 18cqh;
+    right: var(--margin);
+    align-items: center;
+    height: 64cqh;
+  }
+
+  .selector__step {
+    width: clamp(44px, 5.6vh, 72px);
+    height: clamp(44px, 5.6vh, 72px);
+    background: radial-gradient(circle, var(--pill) clamp(15px, 1.9vh, 25px), transparent calc(clamp(15px, 1.9vh, 25px) + 0.5px));
+  }
+
+  .selector__step svg { width: clamp(18px, 2.2vh, 30px); height: auto; }
+  .selector__slider { width: clamp(44px, 5.6vh, 72px); }
+  .selector__track { width: clamp(6px, 0.7vh, 10px); }
+  .selector__thumb { width: clamp(24px, 2.8vh, 36px); height: clamp(24px, 2.8vh, 36px); }
+}

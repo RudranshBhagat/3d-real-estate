@@ -1,5 +1,11 @@
 *, *::before, *::after { box-sizing: border-box; }
 
+/* iPhones enlarge text when turned on their side. */
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+
+/* Quick taps on the floor steps must not zoom the page. */
+button { touch-action: manipulation; }
+
 body {
   display: grid;
   place-items: center;
@@ -76,6 +82,7 @@ p, h1 { margin: 0; }
   border-radius: 99px;
   background: var(--pill);
   color: #fff;
+  text-wrap: balance;
 }
 
 /* One gentle pulse, only ever on the next thing to tap. */
@@ -99,9 +106,82 @@ p, h1 { margin: 0; }
   [data-pulse]::after { animation: none; }
 }
 
-/* Phones on their side: the 9:16 screen is only about 220px wide. */
-@media (max-height: 480px) {
+/* A very small window that is not wide: everything stays on the picture. */
+@media (max-height: 480px) and (max-aspect-ratio: 133/100) {
   :root { --text: 0.75rem; --text-small: 0.6875rem; }
   .project-name { padding-right: 4cqw; text-align: right; }
-  .back { width: 48px; height: 48px; }
+}
+
+/* Phones on their side. The 9:16 picture is only about 200px wide, so it keeps
+   the full height in the middle and the controls move to the navy beside it.
+   Each component places its own part, measured from the edge of the picture. */
+@media (max-height: 480px) and (min-aspect-ratio: 4/3) {
+  .screen {
+    --picture: calc(100dvh * 941 / 1672);
+    --beside: calc(50% + var(--picture) / 2 + 12px);
+    /* The usual dark pill would vanish on the navy. */
+    --pill: #2a3c4a;
+    width: 100vw;
+    background: none;
+  }
+
+  .scene__picture {
+    left: calc(50% - var(--picture) / 2);
+    width: var(--picture);
+  }
+}
+
+/* Laptops, desktops and tablets on their side. The tower keeps the full height
+   and stands in front of the city, the view and the bedroom fill the screen, and
+   the controls stand at a margin that follows the height, so the composition
+   stays together on very wide screens. */
+@media (min-width: 900px) and (min-height: 481px) and (min-aspect-ratio: 4/3) {
+  :root {
+    --text: clamp(1rem, 1.7vh, 1.5rem);
+    --text-small: clamp(0.8125rem, 1.3vh, 1.125rem);
+  }
+
+  .screen {
+    --margin: max(4vw, 50vw - max(72vh, 500px));
+    --flat-width: 1.4;
+    --flat-bottom: 0.9;
+    width: 100vw;
+    isolation: isolate;
+    /* The sky at the edge of assets/tower.jpg, fading to the city's haze. */
+    background: linear-gradient(#6a9cdc, #73a3e0 18%, #87b3e6 34%, #a6c4eb 48%, #b4c9e6 59%, #d3dade 70%);
+  }
+
+  /* The landscape of the high view, from just under its handrail and between its
+     glass posts, softened so that it stays behind the tower. */
+  .screen::before {
+    content: '';
+    position: absolute;
+    z-index: -2;
+    inset: 61% -8px -8px;
+    background: url('../../assets/web/view19.webp') 25% -86.2vw / 112.5vw auto no-repeat;
+    mask-image: linear-gradient(transparent, #000 7vw);
+    filter: blur(1.5px) brightness(1.06) saturate(0.9);
+  }
+
+  /* The tower picture's lawn, repeated from edge to edge at the tower's own scale. */
+  .screen::after {
+    content: '';
+    position: absolute;
+    z-index: -1;
+    inset: 0;
+    background: url('../../assets/tower.jpg') 50vw 0 / auto 100% repeat-x;
+    mask-image: linear-gradient(transparent 92.4%, #000 93.4%);
+  }
+
+  .scene__picture { object-position: 50% 36%; }
+
+  .project-name {
+    top: 5cqh;
+    left: var(--margin);
+    width: auto;
+    font-size: clamp(1.375rem, 3vh, 2.5rem);
+    line-height: 1;
+    color: #fff;
+    text-shadow: 0 0 14px rgb(15 28 38 / 0.6), 0 1px 3px rgb(15 28 38 / 0.45);
+  }
 }

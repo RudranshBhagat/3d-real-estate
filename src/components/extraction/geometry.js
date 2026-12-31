@@ -1,8 +1,5 @@
 import { TOWER } from '../../data/tower.js';
 
-/** Share of the visible picture width that the open flat fills (guide, page 5). */
-const OPEN_WIDTH = 0.92;
-
 const CENTER_X = (TOWER.slabLeft + TOWER.slabRight) / 2;
 
 /** Transform (origin 0 0) of the full-canvas layer that puts `bounds` onto `rect`. */
@@ -20,12 +17,23 @@ function place(bounds, rect, s) {
 /**
  * Start and end transforms, worked out in tower canvas pixels.
  * `closed` puts the flat exactly on its floor; `open` is its full size.
+ *
+ * openWidth   share of the visible picture width that the open flat fills
+ * openBottom  the lowest it may reach, as a share of the picture height
  */
-export function extractionTransforms({ floor, bounds, artworkFloor, canvasWidth, visibleWidth }) {
+export function extractionTransforms({
+  floor,
+  bounds,
+  artworkFloor,
+  canvasWidth,
+  visibleWidth,
+  openWidth,
+  openBottom,
+}) {
   const s = canvasWidth / TOWER.width;
   const width = bounds.right - bounds.left;
   const height = bounds.bottom - bounds.top;
-  const k = (OPEN_WIDTH * Math.min(visibleWidth, canvasWidth)) / s / width;
+  const k = (openWidth * Math.min(visibleWidth, canvasWidth)) / s / width;
 
   const closed = {
     left: TOWER.slabLeft,
@@ -35,7 +43,10 @@ export function extractionTransforms({ floor, bounds, artworkFloor, canvasWidth,
   };
   const open = {
     left: CENTER_X - (width * k) / 2,
-    top: floor.top + (bounds.top - artworkFloor.top) * k,
+    top: Math.min(
+      floor.top + (bounds.top - artworkFloor.top) * k,
+      openBottom * TOWER.height - height * k,
+    ),
     width: width * k,
     height: height * k,
   };

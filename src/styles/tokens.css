@@ -3,6 +3,10 @@
   --pill: rgb(12 22 31 / 0.82);
   --yellow: #ffd23f;
   --sky: #9cc4ee;
+  /* The open flat: its width as a share of the picture (guide, page 5), and how
+     far down the picture it may reach. */
+  --flat-width: 0.92;
+  --flat-bottom: 1;
   --fade: 0.45s;
   --text: 0.9375rem;
   --text-small: 0.75rem;
